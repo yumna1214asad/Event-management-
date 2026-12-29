@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section class="card" style="max-width: 920px; margin: 0 auto;">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">{{ 'Edit Event' if is_edit else 'Create New Event' }}</h2>
+      <p class="card-subtitle">
+        {% if is_edit %}
+          Updating node <span class="mono">{{ form_data.event_id }}</span> in the Singly Linked List ({{ confirmed_count }} student(s) currently confirmed).
+        {% else %}
+          Inserts a new EventNode into the custom Python Singly Linked List and saves to JSON.
+        {% endif %}
+      </p>
+    </div>
+    <a href="{{ url_for('events_list') }}" class="btn btn-outline btn-sm">&larr; Back to Events</a>
+  </div>
+
+  <div class="card-body">
+    <form method="post" action="{{ url_for('edit_event', event_id=form_data.event_id) if is_edit else url_for('create_event') }}">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Event ID (Auto-Generated)</label>
+          <input type="text" name="event_id" class="form-control mono" value="{{ form_data.get('event_id', '') }}" readonly>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Event Name <span class="req">*</span></label>
+          <input type="text" name="event_name" class="form-control" placeholder="e.g., Data Structures Hackathon" value="{{ form_data.get('event_name', '') }}" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Event Category <span class="req">*</span></label>
+          <select name="event_category" class="form-control" required>
+            <option value="">Select category...</option>
+            {% for cat in event_categories %}
+              <option value="{{ cat }}" {% if form_data.get('event_category') == cat %}selected{% endif %}>{{ cat }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Event Status <span class="req">*</span></label>
+          <select name="status" class="form-control" required>
+            {% for st in event_statuses %}
+              <option value="{{ st }}" {% if form_data.get('status', 'Upcoming') == st %}selected{% endif %}>{{ st }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Event Date <span class="req">*</span></label>
+          <input type="date" name="event_date" class="form-control" value="{{ form_data.get('event_date', '') }}" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Event Time <span class="req">*</span></label>
+          <input type="time" name="event_time" class="form-control" value="{{ form_data.get('event_time', '') }}" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Event Location <span class="req">*</span></label>
+          <input type="text" name="location" class="form-control" placeholder="e.g., Auditorium Hall A" value="{{ form_data.get('location', '') }}" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Maximum Participants <span class="req">*</span></label>
+          <input type="number" name="max_capacity" min="{{ confirmed_count if is_edit and confirmed_count > 1 else 1 }}" class="form-control" value="{{ form_data.get('max_capacity', 50) }}" required>
+          {% if is_edit %}
+            <span class="form-hint">Must be at least {{ confirmed_count }} (current confirmed seats). Increasing capacity auto-promotes eligible waiting students.</span>
+          {% endif %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Registration Deadline <span class="req">*</span></label>
+          <input type="date" name="registration_deadline" class="form-control" value="{{ form_data.get('registration_deadline', '') }}" required>
+        </div>
+
+        {% if not is_edit %}
+          <div class="form-group">
+            <label class="form-label">Linked List Insertion Mode</label>
+            <select name="insert_mode" id="insert-mode-select" class="form-control">
+              <option value="end" {% if form_data.get('insert_mode', 'end') == 'end' %}selected{% endif %}>insert_at_end() — Append before NULL</option>
+              <option value="beginning" {% if form_data.get('insert_mode') == 'beginning' %}selected{% endif %}>insert_at_beginning() — Make new HEAD</option>
+              <option value="position" {% if form_data.get('insert_mode') == 'position' %}selected{% endif %}>insert_at_position() — Custom index</option>
+            </select>
+          </div>
+
+          <div class="form-group" id="position-input-group" style="display:none;">
+            <label class="form-label">Node Position (0 to {{ linked_list_size }})</label>
+            <input type="number" name="position" min="0" max="{{ linked_list_size }}" class="form-control" value="{{ form_data.get('position', linked_list_size) }}">
+          </div>
+        {% endif %}
+
+        <div class="form-group full">
+          <label class="form-label">Event Description <span class="req">*</span></label>
+          <textarea name="description" class="form-control" placeholder="Describe the event agenda, speakers, eligibility, or highlights..." required>{{ form_data.get('description', '') }}</textarea>
+        </div>
+      </div>
+
+      <div class="form-actions mt-16">
+        <button type="submit" class="btn btn-primary">
+          {{ 'Save Changes' if is_edit else 'Create Event & Insert Node' }}
+        </button>
+        <a href="{{ url_for('events_list') }}" class="btn btn-outline">Cancel</a>
+      </div>
+    </form>
+  </div>
+</section>
+
+{% endblock %}

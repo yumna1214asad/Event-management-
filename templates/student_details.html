@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section class="detail-hero">
+  <div>
+    <div style="display:flex; gap:8px; align-items:center; margin-bottom:8px;">
+      <span class="badge badge-navy mono">{{ student.student_id }}</span>
+      <span class="badge badge-purple">{{ student.department }}</span>
+      <span class="badge badge-info">Semester {{ student.semester }}</span>
+    </div>
+    <h2 style="font-family:'Poppins',sans-serif; font-size:24px; color:var(--navy);">{{ student.full_name }}</h2>
+    <p style="color:var(--muted); margin-top:4px;">{{ student.email }} &bull; {{ student.phone }}</p>
+  </div>
+  <div class="actions-row">
+    <a href="{{ url_for('registrations_list', prefill_student=student.student_id) }}" class="btn btn-primary">Register for Event</a>
+    <a href="{{ url_for('edit_student', student_id=student.student_id) }}" class="btn btn-outline">Edit</a>
+    <a href="{{ url_for('students_list') }}" class="btn btn-outline">&larr; Back</a>
+  </div>
+  <div class="detail-meta-grid">
+    <div>
+      <div class="meta-item-label">University Reg #</div>
+      <div class="meta-item-value mono">{{ student.reg_number }}</div>
+    </div>
+    <div>
+      <div class="meta-item-label">Department</div>
+      <div class="meta-item-value">{{ student.department }}</div>
+    </div>
+    <div>
+      <div class="meta-item-label">Current Semester</div>
+      <div class="meta-item-value">{{ student.semester }}</div>
+    </div>
+    <div>
+      <div class="meta-item-label">Total Registrations</div>
+      <div class="meta-item-value">{{ registrations|length }}</div>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-header">
+    <h3 class="card-title">Event Participation History</h3>
+  </div>
+  <div class="card-body tight">
+    {% if registrations %}
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Reg ID</th>
+              <th>Event</th>
+              <th>Registered At</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for reg in registrations %}
+              <tr>
+                <td class="mono">{{ reg.registration_id }}</td>
+                <td>
+                  <a href="{{ url_for('event_details', event_id=reg.event_id) }}" class="cell-primary">{{ reg.event_name }}</a>
+                  <div class="cell-sub mono">{{ reg.event_id }}</div>
+                </td>
+                <td>{{ reg.registered_at }}</td>
+                <td>
+                  <span class="badge badge-{{ reg.status|lower }}">
+                    {{ reg.status }}{% if reg.queue_position %} (Queue #{{ reg.queue_position }}){% endif %}
+                  </span>
+                </td>
+                <td>
+                  {% if reg.status in ('Confirmed', 'Waiting') %}
+                    <form action="{{ url_for('cancel_registration', registration_id=reg.registration_id) }}" method="post" data-confirm="Cancel registration {{ reg.registration_id }}?">
+                      <button type="submit" class="btn btn-danger btn-sm">Cancel</button>
+                    </form>
+                  {% else %}
+                    <span class="cell-sub">—</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">This student hasn't registered for any events yet.</div>
+    {% endif %}
+  </div>
+</section>
+
+{% endblock %}

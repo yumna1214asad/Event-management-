@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="grid-main-side">
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">System Settings</h2>
+        <p class="card-subtitle">Configure university details, admin profile, and registration rules</p>
+      </div>
+    </div>
+    <div class="card-body">
+      <form action="{{ url_for('settings') }}" method="post">
+        <input type="hidden" name="action" value="save_settings">
+        <div class="form-grid">
+          <div class="form-group full">
+            <label class="form-label">University / College Name</label>
+            <input type="text" name="university_name" class="form-control" value="{{ settings.university_name }}" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Administrator Name</label>
+            <input type="text" name="admin_name" class="form-control" value="{{ settings.admin_name }}" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Administrator Role</label>
+            <input type="text" name="admin_role" class="form-control" value="{{ settings.admin_role }}" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Administrator Email</label>
+            <input type="email" name="admin_email" class="form-control" value="{{ settings.admin_email }}" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Academic Term</label>
+            <input type="text" name="academic_term" class="form-control" value="{{ settings.academic_term }}" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Default Event Capacity</label>
+            <input type="number" name="default_max_capacity" min="1" class="form-control" value="{{ settings.default_max_capacity }}" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Max Undo Stack Size</label>
+            <input type="number" name="max_undo_history" min="5" max="100" class="form-control" value="{{ settings.max_undo_history }}" required>
+          </div>
+          <div class="form-group full">
+            <label class="checkbox-row">
+              <input type="checkbox" name="auto_promote_waiting_list" {% if settings.auto_promote_waiting_list %}checked{% endif %}>
+              <span><strong>Auto-Promote Waiting Queue (FIFO):</strong> Automatically promote the first eligible waiting student when a confirmed seat is cancelled or capacity increases.</span>
+            </label>
+          </div>
+          <div class="form-group full">
+            <label class="checkbox-row">
+              <input type="checkbox" name="enforce_registration_deadline" {% if settings.enforce_registration_deadline %}checked{% endif %}>
+              <span><strong>Enforce Registration Deadlines:</strong> Block new registrations after an event's registration deadline date.</span>
+            </label>
+          </div>
+        </div>
+        <div class="form-actions mt-16">
+          <button type="submit" class="btn btn-primary">Save Settings</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <div style="display:flex; flex-direction:column; gap:20px;">
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">Live Storage Summary</h2>
+        <span class="badge badge-confirmed">JSON Active</span>
+      </div>
+      <div class="card-body">
+        <div style="display:flex; flex-direction:column; gap:10px; font-size:13px;">
+          <div style="display:flex; justify-content:space-between;">
+            <span style="color:var(--muted);">events.json (Linked List)</span>
+            <strong class="mono">{{ linked_list_size }} nodes</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between;">
+            <span style="color:var(--muted);">students.json</span>
+            <strong class="mono">{{ stats.total_students }} records</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between;">
+            <span style="color:var(--muted);">waiting_lists.json (Queues)</span>
+            <strong class="mono">{{ stats.waiting_list_students }} queued</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between;">
+            <span style="color:var(--muted);">action_history.json (Stack)</span>
+            <strong class="mono">{{ undo_count }} actions</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">Maintenance Tools</h2>
+      </div>
+      <div class="card-body" style="display:flex; flex-direction:column; gap:12px;">
+        <form action="{{ url_for('clear_undo_history') }}" method="post" data-confirm="Clear all items from the LIFO Undo Stack?">
+          <button type="submit" class="btn btn-warning" style="width:100%;">Clear Undo Stack History</button>
+        </form>
+        <form action="{{ url_for('settings') }}" method="post" data-confirm="Reset all JSON files back to the original sample dataset (8 events, 15 students, 2 waiting queues)?">
+          <input type="hidden" name="action" value="reset_sample_data">
+          <button type="submit" class="btn btn-danger" style="width:100%;">Reset Demo Sample Data</button>
+        </form>
+        <p class="form-hint">Data is stored atomically in <code>data/*.json</code> and persists across Flask restarts.</p>
+      </div>
+    </section>
+  </div>
+</div>
+
+{% endblock %}

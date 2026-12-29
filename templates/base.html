@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ page_title }} | EventFlow – Smart Event Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+    <!-- Fixed Sidebar -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="EventFlow Logo">
+        <div>
+          <div class="brand-name">EventFlow</div>
+          <div class="brand-sub">Smart DSA System</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Primary navigation">
+        <div class="nav-section-label">Overview</div>
+        <a href="{{ url_for('dashboard') }}" class="nav-link {% if active_page == 'dashboard' %}active{% endif %}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          <span>Dashboard</span>
+        </a>
+
+        <div class="nav-section-label">Event Operations</div>
+        <a href="{{ url_for('events_list') }}" class="nav-link {% if active_page == 'events' %}active{% endif %}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span>Manage Events</span>
+        </a>
+        <a href="{{ url_for('create_event') }}" class="nav-link {% if active_page == 'create_event' %}active{% endif %}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+          <span>Create Event</span>
+        </a>
+        <a href="{{ url_for('students_list') }}" class="nav-link {% if active_page == 'students' %}active{% endif %}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Student Management</span>
+        </a>
+        <a href="{{ url_for('registrations_list') }}" class="nav-link {% if active_page == 'registrations' %}active{% endif %}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span>Event Registrations</span>
+        </a>
+        <a href="{{ url_for('waiting_list') }}" class="nav-link {% if active_page == 'waiting_list' %}active{% endif %}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+          <span>Waiting List</span>
+          {% if nav_waiting_count > 0 %}
+            <span class="nav-badge">{{ nav_waiting_count }}</span>
+          {% endif %}
+        </a>
+
+        <div class="nav-section-label">DSA & Analytics</div>
+        <a href="{{ url_for('dsa_lab') }}" class="nav-link {% if active_page == 'dsa_lab' %}active{% endif %}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          <span>DSA Visualizer</span>
+          <span class="nav-badge purple">LAB</span>
+        </a>
+        <a href="{{ url_for('reports') }}" class="nav-link {% if active_page == 'reports' %}active{% endif %}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span>Reports</span>
+        </a>
+        <a href="{{ url_for('settings') }}" class="nav-link {% if active_page == 'settings' %}active{% endif %}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Settings</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="dsa-status-card">
+          <div class="dsa-status-title">Active Python DSA Engine</div>
+          <div class="dsa-pills">
+            <span class="dsa-pill">Queue</span>
+            <span class="dsa-pill">Stack</span>
+            <span class="dsa-pill">Linked List</span>
+            <span class="dsa-pill">Bubble Sort</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="mobile-menu-btn" class="mobile-menu-btn" aria-label="Toggle Menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="EventFlow" class="topbar-logo-mobile">
+          <div class="page-heading">
+            <h1 class="page-title">{{ page_title }}</h1>
+            <div class="page-subtitle">{{ app_settings.university_name }} &bull; {{ app_settings.academic_term }}</div>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <form action="{{ url_for('global_search') }}" method="get" class="topbar-search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" name="q" placeholder="Search events, students..." value="{{ request.args.get('q', '') }}">
+          </form>
+
+          <details class="notif-dropdown">
+            <summary aria-label="Notifications">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              {% if nav_notification_count > 0 %}
+                <span class="notif-dot">{{ nav_notification_count }}</span>
+              {% endif %}
+            </summary>
+            <div class="notif-panel">
+              <div class="notif-panel-header">
+                <span>Live Alerts</span>
+                <span class="badge badge-info">{{ nav_notification_count }}</span>
+              </div>
+              {% if nav_notifications %}
+                {% for note in nav_notifications %}
+                  <a href="{{ note.url }}" class="notif-item">
+                    <div class="notif-item-title">{{ note.title }}</div>
+                    <div class="notif-item-sub">{{ note.subtitle }}</div>
+                  </a>
+                {% endfor %}
+              {% else %}
+                <div class="notif-item">
+                  <div class="notif-item-title">All events running smoothly</div>
+                  <div class="notif-item-sub">No active waiting list alerts.</div>
+                </div>
+              {% endif %}
+            </div>
+          </details>
+
+          <a href="{{ url_for('settings') }}" class="profile-chip">
+            <div class="profile-avatar">
+              {{ (app_settings.admin_name.split()[0][0] ~ (app_settings.admin_name.split()[-1][0] if app_settings.admin_name.split()|length > 1 else ''))|upper }}
+            </div>
+            <div class="profile-meta">
+              <div class="profile-name">{{ app_settings.admin_name }}</div>
+              <div class="profile-role">{{ app_settings.admin_role }}</div>
+            </div>
+          </a>
+        </div>
+      </header>
+
+      <main class="page-content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="flash-container">
+              {% for category, message in messages %}
+                <div class="flash-alert flash-{{ category }}" role="alert">
+                  <span>{{ message }}</span>
+                  <button type="button" class="flash-close" aria-label="Dismiss">&times;</button>
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/ui.js') }}"></script>
+</body>
+</html>

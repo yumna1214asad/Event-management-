@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- Search, Filter & Bubble Sort Bar -->
+<form method="get" action="{{ url_for('events_list') }}" class="filter-bar">
+  <div class="form-group grow">
+    <label class="form-label">Search Event</label>
+    <input type="text" name="q" class="form-control" placeholder="ID, Name, Category, or Location..." value="{{ query }}">
+  </div>
+  <div class="form-group">
+    <label class="form-label">Category</label>
+    <select name="category" class="form-control">
+      <option value="">All Categories</option>
+      {% for cat in event_categories %}
+        <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="form-group">
+    <label class="form-label">Status</label>
+    <select name="status" class="form-control">
+      <option value="">All Statuses</option>
+      {% for st in event_statuses %}
+        <option value="{{ st }}" {% if selected_status == st %}selected{% endif %}>{{ st }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="form-group">
+    <label class="form-label">Event Date</label>
+    <input type="date" name="date" class="form-control" value="{{ selected_date }}">
+  </div>
+  <div class="form-group">
+    <label class="form-label">Bubble Sort By</label>
+    <select name="sort_by" class="form-control">
+      <option value="">Linked List Order</option>
+      <option value="name" {% if sort_by == 'name' %}selected{% endif %}>Name (A–Z / Z–A)</option>
+      <option value="date" {% if sort_by == 'date' %}selected{% endif %}>Date</option>
+      <option value="registrations" {% if sort_by == 'registrations' %}selected{% endif %}>Registrations</option>
+      <option value="capacity" {% if sort_by == 'capacity' %}selected{% endif %}>Capacity</option>
+    </select>
+  </div>
+  <div class="form-group" style="max-width:130px;">
+    <label class="form-label">Order</label>
+    <select name="order" class="form-control">
+      <option value="asc" {% if order == 'asc' %}selected{% endif %}>Ascending</option>
+      <option value="desc" {% if order == 'desc' %}selected{% endif %}>Descending</option>
+    </select>
+  </div>
+  <div class="actions-row">
+    <button type="submit" class="btn btn-primary">Apply</button>
+    <a href="{{ url_for('events_list') }}" class="btn btn-outline">Reset</a>
+  </div>
+</form>
+
+<!-- Bubble Sort Live Metrics Banner -->
+{% if sort_metrics %}
+  <div class="metrics-banner">
+    <div class="metrics-title">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/></svg>
+      Manual Bubble Sort Metrics ({{ sort_metrics.sort_by|title }} &bull; {{ 'Ascending' if sort_metrics.order == 'asc' else 'Descending' }})
+    </div>
+    <div class="metrics-chips">
+      <span class="metric-chip">Comparisons: <strong>{{ sort_metrics.comparisons }}</strong></span>
+      <span class="metric-chip">Swaps: <strong>{{ sort_metrics.swaps }}</strong></span>
+      <span class="metric-chip">Passes: <strong>{{ sort_metrics.passes }}</strong></span>
+    </div>
+  </div>
+{% endif %}
+
+<!-- Events Table -->
+<section class="card mb-22">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">All University Events <span class="badge badge-navy">{{ events|length }}</span></h2>
+      <p class="card-subtitle">Managed via custom Python Singly Linked List &bull; Sorted via manual Bubble Sort</p>
+    </div>
+    <a href="{{ url_for('create_event') }}" class="btn btn-primary">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Create Event
+    </a>
+  </div>
+  <div class="card-body tight">
+    {% if events %}
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Event ID</th>
+              <th>Event Name & Location</th>
+              <th>Category</th>
+              <th>Date & Time</th>
+              <th>Capacity & Seats</th>
+              <th>Deadline</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for ev in events %}
+              <tr>
+                <td class="mono">{{ ev.event_id }}</td>
+                <td>
+                  <a href="{{ url_for('event_details', event_id=ev.event_id) }}" class="cell-primary">{{ ev.event_name }}</a>
+                  <div class="cell-sub">{{ ev.location }}</div>
+                </td>
+                <td><span class="badge badge-purple">{{ ev.event_category }}</span></td>
+                <td>
+                  <div class="cell-primary">{{ ev.event_date }}</div>
+                  <div class="cell-sub">{{ ev.event_time }}</div>
+                </td>
+                <td style="min-width:140px;">
+                  <div class="mono" style="margin-bottom:4px;">{{ ev.seat.confirmed }} / {{ ev.seat.capacity }} booked</div>
+                  <div class="progress-track">
+                    <div class="progress-fill {% if ev.seat.is_full %}full{% endif %}" style="width: {{ ev.seat.fill_percent }}%;"></div>
+                  </div>
+                  {% if ev.seat.waiting > 0 %}
+                    <div class="cell-sub" style="color:var(--amber); font-weight:600;">{{ ev.seat.waiting }} in waiting queue</div>
+                  {% else %}
+                    <div class="cell-sub">{{ ev.seat.available }} seat(s) available</div>
+                  {% endif %}
+                </td>
+                <td class="mono">{{ ev.registration_deadline }}</td>
+                <td><span class="badge badge-{{ ev.status|lower }}">{{ ev.status }}</span></td>
+                <td>
+                  <div class="actions-row">
+                    <a href="{{ url_for('event_details', event_id=ev.event_id) }}" class="btn btn-outline btn-sm">View</a>
+                    <a href="{{ url_for('edit_event', event_id=ev.event_id) }}" class="btn btn-outline btn-sm">Edit</a>
+                    <form action="{{ url_for('delete_event', event_id=ev.event_id) }}" method="post" data-confirm="Delete '{{ ev.event_name }}' ({{ ev.event_id }}) from the Linked List? You can restore it via Undo.">
+                      <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-state-title">No matching events found</div>
+        <p>Try adjusting your filters or create a new event.</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- Live Singly Linked List Visualizer -->
+<section class="card">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">
+        Singly Linked List Representation
+        <span class="badge badge-info">{{ linked_list_size }} Nodes</span>
+      </h2>
+      <p class="card-subtitle">Actual pointer chain maintained in <code>dsa/linked_list.py</code> (updates automatically on add/edit/delete)</p>
+    </div>
+    <a href="{{ url_for('dsa_lab', tab='linked_list') }}" class="btn btn-outline btn-sm">Interactive Lab</a>
+  </div>
+  <div class="card-body">
+    <div class="ll-track">
+      <span class="ll-marker ll-head">HEAD</span>
+      {% for node in linked_list_nodes %}
+        <span class="chain-arrow">&rarr;</span>
+        <div class="ll-node">
+          <div class="ll-node-data">
+            <div class="ll-node-id">{{ node.event_id }}</div>
+            <div class="ll-node-name">{{ node.event_name }}</div>
+            <div class="ll-node-meta">Cap: {{ node.max_capacity }} &bull; {{ node.event_date }}</div>
+          </div>
+          <div class="ll-node-ptr">next:<br>{{ node.next_id or 'NULL' }}</div>
+        </div>
+      {% endfor %}
+      <span class="chain-arrow">&rarr;</span>
+      <span class="ll-marker ll-null">NULL</span>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

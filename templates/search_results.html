@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section class="card mb-22">
+  <div class="card-body">
+    <form action="{{ url_for('global_search') }}" method="get" class="controls-inline" style="margin-bottom:0;">
+      <input type="text" name="q" class="form-control" placeholder="Search Event Name, Event ID, Category, Student Name, or Student ID..." value="{{ query }}" style="flex:3;">
+      <button type="submit" class="btn btn-primary">Search</button>
+      <a href="{{ url_for('dashboard') }}" class="btn btn-outline">Dashboard</a>
+    </form>
+  </div>
+</section>
+
+<div class="grid-2">
+  <section class="card">
+    <div class="card-header">
+      <h2 class="card-title">Matching Events <span class="badge badge-info">{{ matched_events|length }}</span></h2>
+    </div>
+    <div class="card-body tight">
+      {% if matched_events %}
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Event</th>
+                <th>Category</th>
+                <th>Seats</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for ev in matched_events %}
+                <tr>
+                  <td>
+                    <a href="{{ url_for('event_details', event_id=ev.event_id) }}" class="cell-primary">{{ ev.event_name }}</a>
+                    <div class="cell-sub mono">{{ ev.event_id }} &bull; {{ ev.event_date }}</div>
+                  </td>
+                  <td><span class="badge badge-purple">{{ ev.event_category }}</span></td>
+                  <td class="mono">{{ ev.seat.confirmed }}/{{ ev.seat.capacity }}</td>
+                  <td><span class="badge badge-{{ ev.status|lower }}">{{ ev.status }}</span></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty-state">No events matched "{{ query }}".</div>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-header">
+      <h2 class="card-title">Matching Students <span class="badge badge-info">{{ matched_students|length }}</span></h2>
+    </div>
+    <div class="card-body tight">
+      {% if matched_students %}
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>Department</th>
+                <th>Reg #</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for stu in matched_students %}
+                <tr>
+                  <td>
+                    <a href="{{ url_for('student_details', student_id=stu.student_id) }}" class="cell-primary">{{ stu.full_name }}</a>
+                    <div class="cell-sub mono">{{ stu.student_id }}</div>
+                  </td>
+                  <td>{{ stu.department }}</td>
+                  <td class="mono">{{ stu.reg_number }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty-state">No students matched "{{ query }}".</div>
+      {% endif %}
+    </div>
+  </section>
+</div>
+
+{% endblock %}

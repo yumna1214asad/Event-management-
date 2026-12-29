@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- Add or Edit Student Form -->
+<section class="card mb-22">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">{{ 'Edit Student Record' if editing_student else 'Register New Student' }}</h2>
+      <p class="card-subtitle">Duplicate Student IDs and University Registration Numbers are strictly prevented</p>
+    </div>
+    {% if editing_student %}
+      <a href="{{ url_for('students_list') }}" class="btn btn-outline btn-sm">Cancel Edit</a>
+    {% endif %}
+  </div>
+  <div class="card-body">
+    <form method="post" action="{{ url_for('edit_student', student_id=editing_student.student_id) if editing_student else url_for('add_student') }}">
+      <div class="form-grid-3">
+        <div class="form-group">
+          <label class="form-label">Student ID <span class="req">*</span></label>
+          <input type="text" name="student_id" class="form-control mono" placeholder="STU-016" value="{{ editing_student.student_id if editing_student else suggested_id }}" {% if editing_student %}readonly{% endif %} required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Full Name <span class="req">*</span></label>
+          <input type="text" name="full_name" class="form-control" placeholder="e.g., Ayesha Khan" value="{{ editing_student.full_name if editing_student else '' }}" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Email <span class="req">*</span></label>
+          <input type="email" name="email" class="form-control" placeholder="student@eventflow.edu" value="{{ editing_student.email if editing_student else '' }}" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Phone Number <span class="req">*</span></label>
+          <input type="text" name="phone" class="form-control" placeholder="0300-1234567" value="{{ editing_student.phone if editing_student else '' }}" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Department <span class="req">*</span></label>
+          <input type="text" name="department" list="dept-options" class="form-control" placeholder="Computer Science" value="{{ editing_student.department if editing_student else '' }}" required>
+          <datalist id="dept-options">
+            {% for d in departments %}
+              <option value="{{ d }}">
+            {% endfor %}
+          </datalist>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Semester <span class="req">*</span></label>
+          <select name="semester" class="form-control" required>
+            <option value="">Select semester...</option>
+            {% for sem in ['1st','2nd','3rd','4th','5th','6th','7th','8th'] %}
+              <option value="{{ sem }}" {% if editing_student and editing_student.semester == sem %}selected{% endif %}>{{ sem }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group" style="grid-column: span 2;">
+          <label class="form-label">University Registration Number <span class="req">*</span></label>
+          <input type="text" name="reg_number" class="form-control mono" placeholder="e.g., UNI-2026-CS-016" value="{{ editing_student.reg_number if editing_student else '' }}" required>
+        </div>
+
+        <div class="form-group" style="justify-content: flex-end;">
+          <button type="submit" class="btn btn-primary" style="width:100%;">
+            {{ 'Save Student Changes' if editing_student else 'Add Student' }}
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</section>
+
+<!-- Search, Filter & Bubble Sort Bar -->
+<form method="get" action="{{ url_for('students_list') }}" class="filter-bar">
+  <div class="form-group grow">
+    <label class="form-label">Search Student</label>
+    <input type="text" name="q" class="form-control" placeholder="Student ID, Name, Email, or Reg #..." value="{{ query }}">
+  </div>
+  <div class="form-group">
+    <label class="form-label">Department</label>
+    <select name="department" class="form-control">
+      <option value="">All Departments</option>
+      {% for dept in departments %}
+        <option value="{{ dept }}" {% if selected_department == dept %}selected{% endif %}>{{ dept }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="form-group">
+    <label class="form-label">Bubble Sort By</label>
+    <select name="sort_by" class="form-control">
+      <option value="">Default Order</option>
+      <option value="name" {% if sort_by == 'name' %}selected{% endif %}>Student Name</option>
+      <option value="id" {% if sort_by == 'id' %}selected{% endif %}>Student ID</option>
+    </select>
+  </div>
+  <div class="form-group" style="max-width:130px;">
+    <label class="form-label">Order</label>
+    <select name="order" class="form-control">
+      <option value="asc" {% if order == 'asc' %}selected{% endif %}>Ascending</option>
+      <option value="desc" {% if order == 'desc' %}selected{% endif %}>Descending</option>
+    </select>
+  </div>
+  <div class="actions-row">
+    <button type="submit" class="btn btn-primary">Apply</button>
+    <a href="{{ url_for('students_list') }}" class="btn btn-outline">Reset</a>
+  </div>
+</form>
+
+{% if sort_metrics %}
+  <div class="metrics-banner">
+    <div class="metrics-title">
+      Manual Bubble Sort Metrics (Students by {{ sort_metrics.sort_by|title }} &bull; {{ 'Ascending' if sort_metrics.order == 'asc' else 'Descending' }})
+    </div>
+    <div class="metrics-chips">
+      <span class="metric-chip">Comparisons: <strong>{{ sort_metrics.comparisons }}</strong></span>
+      <span class="metric-chip">Swaps: <strong>{{ sort_metrics.swaps }}</strong></span>
+      <span class="metric-chip">Passes: <strong>{{ sort_metrics.passes }}</strong></span>
+    </div>
+  </div>
+{% endif %}
+
+<!-- Students Table -->
+<section class="card">
+  <div class="card-header">
+    <h2 class="card-title">Registered Students <span class="badge badge-navy">{{ students|length }}</span></h2>
+  </div>
+  <div class="card-body tight">
+    {% if students %}
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Student ID</th>
+              <th>Full Name & Contact</th>
+              <th>Department / Semester</th>
+              <th>University Reg #</th>
+              <th>Events</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for stu in students %}
+              <tr>
+                <td class="mono">{{ stu.student_id }}</td>
+                <td>
+                  <a href="{{ url_for('student_details', student_id=stu.student_id) }}" class="cell-primary">{{ stu.full_name }}</a>
+                  <div class="cell-sub">{{ stu.email }} &bull; {{ stu.phone }}</div>
+                </td>
+                <td>
+                  <div class="cell-primary">{{ stu.department }}</div>
+                  <div class="cell-sub">Semester {{ stu.semester }}</div>
+                </td>
+                <td class="mono">{{ stu.reg_number }}</td>
+                <td>
+                  <span class="badge badge-confirmed">{{ stu.confirmed_count }} confirmed</span>
+                  {% if stu.waiting_count > 0 %}
+                    <span class="badge badge-waiting">{{ stu.waiting_count }} waiting</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <div class="actions-row">
+                    <a href="{{ url_for('student_details', student_id=stu.student_id) }}" class="btn btn-outline btn-sm">View</a>
+                    <a href="{{ url_for('edit_student', student_id=stu.student_id) }}" class="btn btn-outline btn-sm">Edit</a>
+                    <form action="{{ url_for('delete_student', student_id=stu.student_id) }}" method="post" data-confirm="Delete student '{{ stu.full_name }}' ({{ stu.student_id }})? You can restore them via Undo.">
+                      <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-state-title">No students found</div>
+        <p>Add a new student or clear your search filter.</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+{% endblock %}

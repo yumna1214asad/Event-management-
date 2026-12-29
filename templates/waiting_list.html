@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- Waiting Queue Stats -->
+<section class="stats-grid-4">
+  <div class="stat-card">
+    <div class="stat-top">
+      <span class="stat-label">Total Waiting Students</span>
+      <span class="stat-icon icon-cyan">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+      </span>
+    </div>
+    <div class="stat-value">{{ stats.total_waiting }}</div>
+    <div class="stat-foot">Across all active queues</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-top">
+      <span class="stat-label">Events With Waiting Queue</span>
+      <span class="stat-icon icon-amber">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      </span>
+    </div>
+    <div class="stat-value">{{ stats.events_with_queue }}</div>
+    <div class="stat-foot">Events currently at capacity</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-top">
+      <span class="stat-label">Longest Queue Event</span>
+      <span class="stat-icon icon-purple">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      </span>
+    </div>
+    <div class="stat-value" style="font-size:17px; line-height:1.3;">{{ stats.largest_queue_event }}</div>
+    <div class="stat-foot">{{ stats.largest_queue_size }} student(s) waiting</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-top">
+      <span class="stat-label">Queue Policy</span>
+      <span class="stat-icon icon-navy">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      </span>
+    </div>
+    <div class="stat-value" style="font-size:20px;">FIFO</div>
+    <div class="stat-foot">First In, First Out promotion</div>
+  </div>
+</section>
+
+<!-- Filter by Event -->
+<form method="get" action="{{ url_for('waiting_list') }}" class="filter-bar">
+  <div class="form-group grow">
+    <label class="form-label">Filter Waiting Queue by Event</label>
+    <select name="event_id" class="form-control">
+      <option value="">All Events with Queues</option>
+      {% for ev in events %}
+        <option value="{{ ev.event_id }}" {% if selected_event_id == ev.event_id %}selected{% endif %}>{{ ev.event_id }} — {{ ev.event_name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="actions-row">
+    <button type="submit" class="btn btn-primary">Filter</button>
+    <a href="{{ url_for('waiting_list') }}" class="btn btn-outline">Show All</a>
+    <a href="{{ url_for('dsa_lab', tab='queue') }}" class="btn btn-cyan">Queue Visualizer</a>
+  </div>
+</form>
+
+<!-- Visual FIFO Queues Per Event -->
+{% if queues_grouped %}
+  {% for group in queues_grouped %}
+    <section class="card mb-22">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">
+            <a href="{{ url_for('event_details', event_id=group.event_id) }}">{{ group.event_name }}</a>
+            <span class="badge badge-cyan">{{ group.size }} Waiting</span>
+          </h2>
+          <p class="card-subtitle">
+            <span class="mono">{{ group.event_id }}</span>
+            {% if group.seat %}
+              &bull; Confirmed: {{ group.seat.confirmed }}/{{ group.seat.capacity }}
+              {% if group.seat.available > 0 %}
+                &bull; <strong style="color:var(--emerald);">{{ group.seat.available }} seat(s) ready for promotion!</strong>
+              {% endif %}
+            {% endif %}
+          </p>
+        </div>
+        <div class="actions-row">
+          <form action="{{ url_for('promote_waiting_student', event_id=group.event_id) }}" method="post">
+            <button type="submit" class="btn btn-success btn-sm">Promote Next (Dequeue)</button>
+          </form>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="queue-track">
+          <span class="queue-marker queue-front">FRONT</span>
+          {% for entry in group.entries %}
+            <span class="chain-arrow">&rarr;</span>
+            <div class="queue-node {% if loop.first %}is-front{% endif %}">
+              <div class="queue-pos">Pos #{{ entry.position }}{% if loop.first %} &bull; Next{% endif %}</div>
+              <div class="queue-name">{{ entry.student_name }}</div>
+              <div class="queue-id">{{ entry.student_id }}</div>
+            </div>
+          {% endfor %}
+          <span class="chain-arrow">&rarr;</span>
+          <span class="queue-marker queue-rear">REAR</span>
+        </div>
+      </div>
+    </section>
+  {% endfor %}
+{% endif %}
+
+<!-- Detailed Waiting List Table -->
+<section class="card">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">Complete Waiting List Table <span class="badge badge-navy">{{ entries|length }}</span></h2>
+      <p class="card-subtitle">Dynamically populated from Python <code>dsa/queue.py</code> FIFO Queue instances</p>
+    </div>
+  </div>
+  <div class="card-body tight">
+    {% if entries %}
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Position</th>
+              <th>Student Name</th>
+              <th>Student ID</th>
+              <th>Event Name</th>
+              <th>Registration Time</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for entry in entries %}
+              <tr>
+                <td><span class="badge {% if entry.position == 1 %}badge-cyan{% else %}badge-waiting{% endif %}">#{{ entry.position }}{% if entry.position == 1 %} (Front){% endif %}</span></td>
+                <td class="cell-primary">{{ entry.student_name }}</td>
+                <td class="mono">{{ entry.student_id }}</td>
+                <td><a href="{{ url_for('event_details', event_id=entry.event_id) }}">{{ entry.event_name }}</a></td>
+                <td>{{ entry.queued_at }}</td>
+                <td><span class="badge badge-waiting">{{ entry.status }}</span></td>
+                <td>
+                  <div class="actions-row">
+                    {% if entry.position == 1 %}
+                      <form action="{{ url_for('promote_waiting_student', event_id=entry.event_id) }}" method="post">
+                        <button type="submit" class="btn btn-success btn-sm">Promote</button>
+                      </form>
+                    {% endif %}
+                    <form action="{{ url_for('remove_waiting_student') }}" method="post" data-confirm="Remove {{ entry.student_name }} from the waiting queue?">
+                      <input type="hidden" name="event_id" value="{{ entry.event_id }}">
+                      <input type="hidden" name="registration_id" value="{{ entry.registration_id }}">
+                      <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-state-title">All waiting queues are currently empty</div>
+        <p>When an event reaches maximum capacity, new registrations automatically join the FIFO Queue here.</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+{% endblock %}

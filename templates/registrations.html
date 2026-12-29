@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- Event Registration Form -->
+<section class="card mb-22">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">Register Student for Event</h2>
+      <p class="card-subtitle">Checks existence, duplicates, deadlines, and capacity — automatically enqueues into the FIFO Queue if full</p>
+    </div>
+    <span class="badge badge-cyan">Queue-Backed Capacity</span>
+  </div>
+  <div class="card-body">
+    <form action="{{ url_for('register_student') }}" method="post">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Select Student ID <span class="req">*</span></label>
+          <select name="student_id" id="reg-student-select" class="form-control" required>
+            <option value="">Choose a registered student...</option>
+            {% for stu in students %}
+              <option value="{{ stu.student_id }}"
+                      data-name="{{ stu.full_name }}"
+                      data-email="{{ stu.email }}"
+                      {% if prefill_student_id == stu.student_id %}selected{% endif %}>
+                {{ stu.student_id }} — {{ stu.full_name }} ({{ stu.department }})
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Student Name (Auto-Filled)</label>
+          <input type="text" id="reg-student-name" class="form-control" placeholder="Select a student ID" readonly>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <input type="email" name="email" id="reg-student-email" class="form-control" placeholder="student@eventflow.edu">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Select Event <span class="req">*</span></label>
+          <select name="event_id" class="form-control" required>
+            <option value="">Choose an event...</option>
+            {% for ev in events %}
+              <option value="{{ ev.event_id }}"
+                      {% if prefill_event_id == ev.event_id %}selected{% endif %}>
+                {{ ev.event_id }} — {{ ev.event_name }} [{{ ev.status }} | {{ ev.seat.confirmed }}/{{ ev.seat.capacity }}{% if ev.seat.is_full %} FULL → Queue{% endif %}]
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="form-actions mt-16">
+        <button type="submit" class="btn btn-primary">Submit Registration</button>
+        <a href="{{ url_for('waiting_list') }}" class="btn btn-outline">View Waiting Lists</a>
+      </div>
+    </form>
+  </div>
+</section>
+
+<!-- Filter Registrations -->
+<form method="get" action="{{ url_for('registrations_list') }}" class="filter-bar">
+  <div class="form-group grow">
+    <label class="form-label">Search Registration</label>
+    <input type="text" name="q" class="form-control" placeholder="Reg ID, Student Name/ID, or Event..." value="{{ query }}">
+  </div>
+  <div class="form-group">
+    <label class="form-label">Event</label>
+    <select name="event_id" class="form-control">
+      <option value="">All Events</option>
+      {% for ev in events %}
+        <option value="{{ ev.event_id }}" {% if selected_event_id == ev.event_id %}selected{% endif %}>{{ ev.event_name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="form-group">
+    <label class="form-label">Registration Status</label>
+    <select name="status" class="form-control">
+      <option value="">All Statuses</option>
+      <option value="Confirmed" {% if selected_status == 'Confirmed' %}selected{% endif %}>Confirmed</option>
+      <option value="Waiting" {% if selected_status == 'Waiting' %}selected{% endif %}>Waiting</option>
+      <option value="Cancelled" {% if selected_status == 'Cancelled' %}selected{% endif %}>Cancelled</option>
+    </select>
+  </div>
+  <div class="actions-row">
+    <button type="submit" class="btn btn-primary">Filter</button>
+    <a href="{{ url_for('registrations_list') }}" class="btn btn-outline">Reset</a>
+  </div>
+</form>
+
+<!-- Registrations Table -->
+<section class="card">
+  <div class="card-header">
+    <h2 class="card-title">All Registrations <span class="badge badge-navy">{{ registrations|length }}</span></h2>
+    <p class="card-subtitle">Cancelling a confirmed seat automatically promotes the first eligible student from the waiting queue</p>
+  </div>
+  <div class="card-body tight">
+    {% if registrations %}
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Reg ID</th>
+              <th>Student</th>
+              <th>Event</th>
+              <th>Timestamp</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for reg in registrations %}
+              <tr>
+                <td class="mono">{{ reg.registration_id }}</td>
+                <td>
+                  <a href="{{ url_for('student_details', student_id=reg.student_id) }}" class="cell-primary">{{ reg.student_name }}</a>
+                  <div class="cell-sub mono">{{ reg.student_id }} &bull; {{ reg.email }}</div>
+                </td>
+                <td>
+                  <a href="{{ url_for('event_details', event_id=reg.event_id) }}" class="cell-primary">{{ reg.event_name }}</a>
+                  <div class="cell-sub mono">{{ reg.event_id }}</div>
+                </td>
+                <td>
+                  <div>{{ reg.registered_at }}</div>
+                  {% if reg.promoted_at %}
+                    <div class="cell-sub" style="color:var(--emerald); font-weight:600;">Promoted: {{ reg.promoted_at }}</div>
+                  {% endif %}
+                </td>
+                <td>
+                  <span class="badge badge-{{ reg.status|lower }}">
+                    {{ reg.status }}{% if reg.queue_position %} (#{{ reg.queue_position }}){% endif %}
+                  </span>
+                </td>
+                <td>
+                  {% if reg.status in ('Confirmed', 'Waiting') %}
+                    <form action="{{ url_for('cancel_registration', registration_id=reg.registration_id) }}" method="post" data-confirm="Cancel registration {{ reg.registration_id }} for {{ reg.student_name }}?">
+                      <button type="submit" class="btn btn-danger btn-sm">Cancel</button>
+                    </form>
+                  {% else %}
+                    <span class="cell-sub">Cancelled</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-state-title">No registrations match your filter</div>
+        <p>Try resetting filters or registering a student above.</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+{% endblock %}

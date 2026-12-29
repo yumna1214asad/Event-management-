@@ -1,0 +1,336 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- Intro Banner -->
+<section class="welcome-banner" style="background: linear-gradient(135deg, #172554 0%, #4C1D95 55%, #0891B2 100%);">
+  <div>
+    <h2 class="welcome-title">DSA Laboratory &amp; Interactive Visualizer</h2>
+    <p class="welcome-sub">Every button executes real custom Python backend classes (<strong>Queue</strong>, <strong>Stack</strong>, <strong>Linked List</strong>, and manual <strong>Bubble Sort</strong>) — zero JavaScript DSA logic.</p>
+  </div>
+  <div class="quick-actions">
+    <a href="#queue-section" class="btn btn-glass">Queue (FIFO)</a>
+    <a href="#stack-section" class="btn btn-glass">Stack (LIFO)</a>
+    <a href="#ll-section" class="btn btn-glass">Linked List</a>
+    <a href="#sort-section" class="btn btn-glass">Bubble Sort</a>
+  </div>
+</section>
+
+<!-- 1. QUEUE VISUALIZER (FIFO) -->
+<section id="queue-section" class="card mb-22">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">1. Queue Visualizer <span class="badge badge-cyan">FIFO — First In, First Out</span></h2>
+      <p class="card-subtitle">Backed by pointer-linked <code>Queue</code> class in <code>dsa/queue.py</code> (Size: {{ lab_queue_size }})</p>
+    </div>
+    <span class="badge badge-navy mono">FRONT: {{ lab_queue_front.label if lab_queue_front else 'EMPTY' }}</span>
+  </div>
+  <div class="card-body">
+    {% if queue_result %}
+      <div class="dsa-result-bar dsa-result-{{ queue_result.type }}">{{ queue_result.message }}</div>
+    {% endif %}
+
+    <div class="controls-inline">
+      <form action="{{ url_for('dsa_lab_queue') }}" method="post" class="controls-inline" style="margin-bottom:0; flex:2;">
+        <input type="hidden" name="action" value="enqueue">
+        <input type="text" name="label" class="form-control" placeholder="Student name (e.g., Student D)" required>
+        <button type="submit" class="btn btn-cyan">Enqueue (REAR)</button>
+      </form>
+      <form action="{{ url_for('dsa_lab_queue') }}" method="post">
+        <input type="hidden" name="action" value="dequeue">
+        <button type="submit" class="btn btn-danger">Dequeue (FRONT)</button>
+      </form>
+      <form action="{{ url_for('dsa_lab_queue') }}" method="post">
+        <input type="hidden" name="action" value="peek">
+        <button type="submit" class="btn btn-outline">Peek</button>
+      </form>
+      <form action="{{ url_for('dsa_lab_queue') }}" method="post">
+        <input type="hidden" name="action" value="reset">
+        <button type="submit" class="btn btn-outline">Reset</button>
+      </form>
+    </div>
+
+    <div class="queue-track">
+      <span class="queue-marker queue-front">FRONT</span>
+      {% if lab_queue_items %}
+        {% for item in lab_queue_items %}
+          <span class="chain-arrow">&rarr;</span>
+          <div class="queue-node {% if loop.first %}is-front{% endif %}">
+            <div class="queue-pos">#{{ loop.index }}{% if loop.first %} FRONT{% elif loop.last %} REAR{% endif %}</div>
+            <div class="queue-name">{{ item.label }}</div>
+            <div class="queue-id">{{ item.id }}</div>
+          </div>
+        {% endfor %}
+      {% else %}
+        <span class="chain-arrow">&rarr;</span>
+        <span class="ll-marker ll-null">EMPTY</span>
+      {% endif %}
+      <span class="chain-arrow">&rarr;</span>
+      <span class="queue-marker queue-rear">REAR</span>
+    </div>
+
+    {% if live_queues %}
+      <div style="margin-top:16px; padding-top:14px; border-top:1px solid var(--border);">
+        <div class="form-label mb-16" style="margin-bottom:8px;">Live Event Waiting Queues Right Now:</div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          {% for g in live_queues %}
+            <a href="{{ url_for('waiting_list', event_id=g.event_id) }}" class="badge badge-cyan">
+              {{ g.event_id }}: {{ g.size }} waiting (Front: {{ g.front_student }})
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- 2. STACK VISUALIZER (LIFO) -->
+<section id="stack-section" class="card mb-22">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">2. Stack Visualizer <span class="badge badge-purple">LIFO — Last In, First Out</span></h2>
+      <p class="card-subtitle">Backed by pointer-linked <code>Stack</code> class in <code>dsa/stack.py</code> (Size: {{ lab_stack_size }})</p>
+    </div>
+    <span class="badge badge-navy mono">TOP: {{ lab_stack_top.label if lab_stack_top else 'EMPTY' }}</span>
+  </div>
+  <div class="card-body">
+    {% if stack_result %}
+      <div class="dsa-result-bar dsa-result-{{ stack_result.type }}">{{ stack_result.message }}</div>
+    {% endif %}
+
+    <div class="controls-inline">
+      <form action="{{ url_for('dsa_lab_stack') }}" method="post" class="controls-inline" style="margin-bottom:0; flex:2;">
+        <input type="hidden" name="action" value="push">
+        <input type="text" name="label" class="form-control" placeholder="Action label (e.g., Action 4: Deleted EVT-105)" required>
+        <button type="submit" class="btn btn-purple">Push (TOP)</button>
+      </form>
+      <form action="{{ url_for('dsa_lab_stack') }}" method="post">
+        <input type="hidden" name="action" value="pop">
+        <button type="submit" class="btn btn-danger">Pop (TOP)</button>
+      </form>
+      <form action="{{ url_for('dsa_lab_stack') }}" method="post">
+        <input type="hidden" name="action" value="peek">
+        <button type="submit" class="btn btn-outline">Peek</button>
+      </form>
+      <form action="{{ url_for('dsa_lab_stack') }}" method="post">
+        <input type="hidden" name="action" value="reset">
+        <button type="submit" class="btn btn-outline">Reset</button>
+      </form>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:0;">
+      <div>
+        <div class="form-label" style="margin-bottom:8px; text-align:center;">Interactive Lab Stack</div>
+        <div class="stack-tower">
+          {% if lab_stack_items %}
+            {% for item in lab_stack_items %}
+              <div class="stack-slot">
+                <span class="stack-pointer">{% if loop.first %}TOP &rarr;{% else %}#{{ lab_stack_size - loop.index0 }}{% endif %}</span>
+                <div class="stack-block {% if loop.first %}is-top{% endif %}">{{ item.label }}</div>
+              </div>
+            {% endfor %}
+          {% else %}
+            <div class="empty-state" style="padding:18px;">Stack is empty (Underflow state).</div>
+          {% endif %}
+          <div class="stack-base">Stack Bottom</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="form-label" style="margin-bottom:8px;">Live System Undo Stack ({{ nav_undo_count }} total)</div>
+        {% if live_stack_items %}
+          {% for act in live_stack_items %}
+            <div class="undo-item {% if loop.first %}top-item{% endif %}">
+              <div class="undo-body">
+                <span class="badge {% if loop.first %}badge-purple{% else %}badge-navy{% endif %} mono">
+                  {% if loop.first %}TOP &rarr; {% endif %}{{ act.action_type }}
+                </span>
+                <div class="undo-desc">{{ act.description }}</div>
+              </div>
+            </div>
+          {% endfor %}
+        {% else %}
+          <div class="empty-state">No undo history currently stacked.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. LINKED LIST VISUALIZER -->
+<section id="ll-section" class="card mb-22">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">3. Singly Linked List Visualizer <span class="badge badge-info">Dynamic Node Pointers</span></h2>
+      <p class="card-subtitle">Backed by <code>LinkedList</code> &amp; <code>EventNode</code> classes in <code>dsa/linked_list.py</code> (Nodes: {{ lab_ll_size }})</p>
+    </div>
+  </div>
+  <div class="card-body">
+    {% if ll_result %}
+      <div class="dsa-result-bar dsa-result-{{ ll_result.type }}">{{ ll_result.message }}</div>
+    {% endif %}
+
+    <div class="grid-2" style="margin-bottom:14px;">
+      <!-- Insert form -->
+      <form action="{{ url_for('dsa_lab_linked_list') }}" method="post" style="background:var(--bg); padding:14px; border-radius:10px; border:1px solid var(--border);">
+        <div class="form-label" style="margin-bottom:8px;">Insert Node</div>
+        <div class="controls-inline" style="margin-bottom:8px;">
+          <input type="text" name="event_id" class="form-control mono" placeholder="ID (e.g., 104)" required style="max-width:120px;">
+          <input type="text" name="event_name" class="form-control" placeholder="Event Name" required>
+          <input type="number" name="position" class="form-control" placeholder="Pos" min="0" value="1" style="max-width:75px;">
+        </div>
+        <div class="actions-row" style="flex-wrap:wrap;">
+          <button type="submit" name="action" value="insert_beginning" class="btn btn-navy btn-sm">Insert Beginning</button>
+          <button type="submit" name="action" value="insert_end" class="btn btn-primary btn-sm">Insert End</button>
+          <button type="submit" name="action" value="insert_position" class="btn btn-outline btn-sm">Insert At Pos</button>
+        </div>
+      </form>
+
+      <!-- Search / Delete / Reset -->
+      <form action="{{ url_for('dsa_lab_linked_list') }}" method="post" style="background:var(--bg); padding:14px; border-radius:10px; border:1px solid var(--border);">
+        <div class="form-label" style="margin-bottom:8px;">Search / Delete Node by Event ID</div>
+        <div class="controls-inline" style="margin-bottom:8px;">
+          <input type="text" name="event_id" class="form-control mono" placeholder="Event ID (e.g., 102)">
+        </div>
+        <div class="actions-row" style="flex-wrap:wrap;">
+          <button type="submit" name="action" value="search" class="btn btn-cyan btn-sm">Search (Trace Steps)</button>
+          <button type="submit" name="action" value="delete" class="btn btn-danger btn-sm">Delete By ID</button>
+          <button type="submit" name="action" value="reset" class="btn btn-outline btn-sm">Reset Sandbox</button>
+        </div>
+      </form>
+    </div>
+
+    {% set visited_ids = {} %}
+    {% set matched_id = '' %}
+    {% if ll_search_trace %}
+      {% for step in ll_search_trace %}
+        {% set _ = visited_ids.update({step.event_id: step.matched}) %}
+      {% endfor %}
+    {% endif %}
+
+    <div class="form-label" style="margin-bottom:4px;">Interactive Lab Linked List:</div>
+    <div class="ll-track">
+      <span class="ll-marker ll-head">HEAD</span>
+      {% for node in lab_ll_nodes %}
+        <span class="chain-arrow">&rarr;</span>
+        <div class="ll-node {% if visited_ids.get(node.event_id) == True %}matched{% elif node.event_id in visited_ids %}visited{% endif %}">
+          <div class="ll-node-data">
+            <div class="ll-node-id">Event {{ node.event_id }}</div>
+            <div class="ll-node-name">{{ node.event_name }}</div>
+            <div class="ll-node-meta">idx {{ node.index }}</div>
+          </div>
+          <div class="ll-node-ptr">next:<br>{{ node.next_id or 'NULL' }}</div>
+        </div>
+      {% endfor %}
+      <span class="chain-arrow">&rarr;</span>
+      <span class="ll-marker ll-null">NULL</span>
+    </div>
+
+    <div class="form-label mt-12" style="margin-bottom:4px;">Live Application Events Linked List ({{ live_ll_nodes|length }} nodes):</div>
+    <div class="ll-track">
+      <span class="ll-marker ll-head">HEAD</span>
+      {% for node in live_ll_nodes %}
+        <span class="chain-arrow">&rarr;</span>
+        <a href="{{ url_for('event_details', event_id=node.event_id) }}" class="ll-node">
+          <div class="ll-node-data">
+            <div class="ll-node-id">{{ node.event_id }}</div>
+            <div class="ll-node-name">{{ node.event_name }}</div>
+          </div>
+          <div class="ll-node-ptr">next</div>
+        </a>
+      {% endfor %}
+      <span class="chain-arrow">&rarr;</span>
+      <span class="ll-marker ll-null">NULL</span>
+    </div>
+  </div>
+</section>
+
+<!-- 4. BUBBLE SORT VISUALIZER -->
+<section id="sort-section" class="card">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">4. Bubble Sort Visualizer <span class="badge badge-warning">Manual Nested Loops</span></h2>
+      <p class="card-subtitle">Executed by <code>dsa/bubble_sort.py</code> — NO <code>sorted()</code> or <code>list.sort()</code> used anywhere</p>
+    </div>
+  </div>
+  <div class="card-body">
+    <form action="{{ url_for('dsa_lab_bubble_sort') }}" method="post" class="filter-bar" style="background:var(--bg); box-shadow:none;">
+      <div class="form-group">
+        <label class="form-label">Data Source</label>
+        <select name="source" class="form-control">
+          <option value="numbers" {% if sort_source == 'numbers' %}selected{% endif %}>Custom Number Array</option>
+          <option value="events_registrations" {% if sort_source == 'events_registrations' %}selected{% endif %}>Live Events by Registrations</option>
+          <option value="events_name" {% if sort_source == 'events_name' %}selected{% endif %}>Live Events by Name</option>
+          <option value="students_name" {% if sort_source == 'students_name' %}selected{% endif %}>Live Students by Name</option>
+        </select>
+      </div>
+      <div class="form-group grow">
+        <label class="form-label">Numbers (comma-separated, used for Custom Array)</label>
+        <input type="text" name="numbers" class="form-control mono" value="{{ bubble_sort_input }}" placeholder="40, 10, 30, 20">
+      </div>
+      <div class="form-group" style="max-width:140px;">
+        <label class="form-label">Order</label>
+        <select name="order" class="form-control">
+          <option value="asc" {% if bubble_sort_order == 'asc' %}selected{% endif %}>Ascending</option>
+          <option value="desc" {% if bubble_sort_order == 'desc' %}selected{% endif %}>Descending</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary">Run Bubble Sort</button>
+    </form>
+
+    {% if sort_result %}
+      <div class="metrics-banner">
+        <div class="metrics-title">{{ sort_result.label }} ({{ 'Ascending' if sort_result.order == 'asc' else 'Descending' }})</div>
+        <div class="metrics-chips">
+          <span class="metric-chip">Comparisons: <strong>{{ sort_result.comparisons }}</strong></span>
+          <span class="metric-chip">Swaps: <strong>{{ sort_result.swaps }}</strong></span>
+          <span class="metric-chip">Passes: <strong>{{ sort_result.passes }}</strong></span>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:18px;">
+        <div style="background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:12px 14px;">
+          <div class="form-label" style="margin-bottom:6px;">Input Array</div>
+          <div class="mono" style="color:var(--text-secondary);">{{ sort_result.input_display }}</div>
+        </div>
+        <div style="background:var(--emerald-soft); border:1px solid #A7F3D0; border-radius:10px; padding:12px 14px;">
+          <div class="form-label" style="margin-bottom:6px; color:#065F46;">Final Sorted Array</div>
+          <div class="sort-array-strip">
+            {% for val in sort_result.sorted_items %}
+              <span class="sort-pill sorted">{{ val }}</span>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Pass-by-Pass Trace -->
+      <div class="form-label" style="margin-bottom:10px;">Step-by-Step Sorting Passes:</div>
+      {% for pass_info in sort_result.steps %}
+        <div class="pass-card">
+          <div class="pass-header">
+            <span class="pass-title">Pass {{ pass_info.pass_number }}</span>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <span class="badge {% if pass_info.pass_swaps > 0 %}badge-purple{% else %}badge-confirmed{% endif %}">
+                {{ pass_info.pass_swaps }} swap(s){% if pass_info.pass_swaps == 0 %} — Early Exit!{% endif %}
+              </span>
+              <span class="mono" style="font-size:11.5px; color:var(--muted);">End: [{{ pass_info.snapshot|join(', ') }}]</span>
+            </div>
+          </div>
+          <div class="pass-events">
+            {% for ev in pass_info.events %}
+              <div class="pass-step {% if ev.action == 'swap' %}is-swap{% else %}is-compare{% endif %}">
+                <span><strong>{{ ev.description }}</strong></span>
+                <span class="mini-arr">
+                  {% for cell in ev.array %}
+                    <span class="mini-cell {% if loop.index0 in ev.indices %}{% if ev.action == 'swap' %}hot-swap{% else %}hot-cmp{% endif %}{% endif %}">{{ cell }}</span>
+                  {% endfor %}
+                </span>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      {% endfor %}
+    {% endif %}
+  </div>
+</section>
+
+{% endblock %}

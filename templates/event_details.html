@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section class="detail-hero">
+  <div style="flex:1; min-width:260px;">
+    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+      <span class="badge badge-navy mono">{{ event.event_id }}</span>
+      <span class="badge badge-purple">{{ event.event_category }}</span>
+      <span class="badge badge-{{ event.status|lower }}">{{ event.status }}</span>
+      {% if node_info %}
+        <span class="badge badge-info">Linked List Node #{{ node_info.index }} &rarr; {{ node_info.next_id or 'NULL' }}</span>
+      {% endif %}
+    </div>
+    <h2 style="font-family:'Poppins',sans-serif; font-size:24px; color:var(--navy);">{{ event.event_name }}</h2>
+    <p style="color:var(--text-secondary); margin-top:8px; max-width:720px;">{{ event.description }}</p>
+  </div>
+
+  <div class="actions-row">
+    <a href="{{ url_for('edit_event', event_id=event.event_id) }}" class="btn btn-outline">Edit Event</a>
+    <form action="{{ url_for('delete_event', event_id=event.event_id) }}" method="post" data-confirm="Delete '{{ event.event_name }}' from the Linked List? You can restore it via Undo.">
+      <button type="submit" class="btn btn-danger">Delete</button>
+    </form>
+  </div>
+
+  <div class="detail-meta-grid">
+    <div>
+      <div class="meta-item-label">Date & Time</div>
+      <div class="meta-item-value">{{ event.event_date }} at {{ event.event_time }}</div>
+    </div>
+    <div>
+      <div class="meta-item-label">Location</div>
+      <div class="meta-item-value">{{ event.location }}</div>
+    </div>
+    <div>
+      <div class="meta-item-label">Registration Deadline</div>
+      <div class="meta-item-value mono">{{ event.registration_deadline }}</div>
+    </div>
+    <div>
+      <div class="meta-item-label">Seat Occupancy</div>
+      <div class="meta-item-value">{{ seat.confirmed }} / {{ seat.capacity }} confirmed ({{ seat.available }} open)</div>
+      <div class="progress-track mt-12" style="margin-top:6px;">
+        <div class="progress-fill {% if seat.is_full %}full{% endif %}" style="width: {{ seat.fill_percent }}%;"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Quick Register Student for This Event -->
+{% if event.status not in ('Cancelled', 'Completed') %}
+  <section class="card mb-22">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Quick Register Student</h3>
+        <p class="card-subtitle">
+          {% if seat.is_full %}
+            Event is full — new registrations will automatically enter the FIFO Waiting Queue.
+          {% else %}
+            {{ seat.available }} seat(s) available — registration will be confirmed immediately.
+          {% endif %}
+        </p>
+      </div>
+    </div>
+    <div class="card-body">
+      <form action="{{ url_for('register_student') }}" method="post" class="controls-inline" style="margin-bottom:0;">
+        <input type="hidden" name="event_id" value="{{ event.event_id }}">
+        <select name="student_id" class="form-control" required style="flex:2;">
+          <option value="">Select student to register...</option>
+          {% for stu in all_students %}
+            <option value="{{ stu.student_id }}">{{ stu.student_id }} — {{ stu.full_name }} ({{ stu.department }})</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="btn {% if seat.is_full %}btn-cyan{% else %}btn-primary{% endif %}">
+          {% if seat.is_full %}Add to Waiting Queue{% else %}Confirm Registration{% endif %}
+        </button>
+      </form>
+    </div>
+  </section>
+{% endif %}
+
+<div class="grid-2">
+  <!-- Confirmed Participants -->
+  <section class="card">
+    <div class="card-header">
+      <h3 class="card-title">Confirmed Participants <span class="badge badge-confirmed">{{ confirmed_regs|length }}</span></h3>
+    </div>
+    <div class="card-body tight">
+      {% if confirmed_regs %}
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Reg ID</th>
+                <th>Student</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for reg in confirmed_regs %}
+                <tr>
+                  <td class="mono">{{ reg.registration_id }}</td>
+                  <td>
+                    <a href="{{ url_for('student_details', student_id=reg.student_id) }}" class="cell-primary">{{ reg.student_name }}</a>
+                    <div class="cell-sub mono">{{ reg.student_id }} &bull; {{ reg.registered_at }}</div>
+                  </td>
+                  <td>
+                    <form action="{{ url_for('cancel_registration', registration_id=reg.registration_id) }}" method="post" data-confirm="Cancel {{ reg.student_name }}'s seat? The first waiting student will be promoted automatically.">
+                      <button type="submit" class="btn btn-danger btn-sm">Cancel</button>
+                    </form>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty-state">No confirmed participants yet.</div>
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- FIFO Waiting Queue -->
+  <section class="card">
+    <div class="card-header">
+      <h3 class="card-title">Waiting Queue <span class="badge badge-cyan">{{ waiting_entries|length }}</span></h3>
+      {% if waiting_entries and not seat.is_full and event.status not in ('Cancelled', 'Completed') %}
+        <form action="{{ url_for('promote_waiting_student', event_id=event.event_id) }}" method="post">
+          <button type="submit" class="btn btn-success btn-sm">Promote Next</button>
+        </form>
+      {% endif %}
+    </div>
+    <div class="card-body tight">
+      {% if waiting_entries %}
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Pos</th>
+                <th>Student</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for entry in waiting_entries %}
+                <tr>
+                  <td><span class="badge badge-waiting">#{{ entry.position }}</span></td>
+                  <td>
+                    <div class="cell-primary">{{ entry.student_name }}</div>
+                    <div class="cell-sub mono">{{ entry.student_id }} &bull; {{ entry.queued_at }}</div>
+                  </td>
+                  <td>
+                    <form action="{{ url_for('remove_waiting_student') }}" method="post">
+                      <input type="hidden" name="event_id" value="{{ event.event_id }}">
+                      <input type="hidden" name="registration_id" value="{{ entry.registration_id }}">
+                      <button type="submit" class="btn btn-outline btn-sm">Remove</button>
+                    </form>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty-state">Waiting queue is empty for this event.</div>
+      {% endif %}
+    </div>
+  </section>
+</div>
+
+{% if cancelled_regs %}
+  <section class="card">
+    <div class="card-header">
+      <h3 class="card-title">Cancelled Registrations <span class="badge badge-cancelled">{{ cancelled_regs|length }}</span></h3>
+    </div>
+    <div class="card-body tight">
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Reg ID</th>
+              <th>Student</th>
+              <th>Registered At</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for reg in cancelled_regs %}
+              <tr>
+                <td class="mono">{{ reg.registration_id }}</td>
+                <td>{{ reg.student_name }} <span class="cell-sub mono">({{ reg.student_id }})</span></td>
+                <td>{{ reg.registered_at }}</td>
+                <td><span class="badge badge-cancelled">Cancelled</span></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+{% endif %}
+
+{% endblock %}
