@@ -1,0 +1,52 @@
+{
+  "queue": [
+    {
+      "id": "S-01",
+      "label": "Ali Raza"
+    },
+    {
+      "id": "S-02",
+      "label": "Sara Khan"
+    },
+    {
+      "id": "S-03",
+      "label": "Hamza Malik"
+    }
+  ],
+  "stack": [
+    {
+      "label": "Action 3: Registered Sara Khan"
+    },
+    {
+      "label": "Action 2: Created AI Workshop"
+    },
+    {
+      "label": "Action 1: Added Student Ali Raza"
+    }
+  ],
+  "linked_list": [
+    {
+      "event_id": "101",
+      "event_name": "AI Workshop",
+      "event_date": "2027-01-18",
+      "event_category": "Workshops",
+      "max_capacity": 3
+    },
+    {
+      "event_id": "102",
+      "event_name": "Sports Gala",
+      "event_date": "2027-01-24",
+      "event_category": "Sports",
+      "max_capacity": 5
+    },
+    {
+      "event_id": "103",
+      "event_name": "Code Sprint",
+      "event_date": "2027-02-02",
+      "event_category": "Technology",
+      "max_capacity": 3
+    }
+  ],
+  "bubble_sort_input": "40, 10, 30, 20, 50, 15",
+  "bubble_sort_order": "asc"
+}

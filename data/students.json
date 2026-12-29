@@ -1,0 +1,152 @@
+[
+  {
+    "student_id": "STU-001",
+    "full_name": "Aarav Patel",
+    "email": "aarav.patel@eventflow.edu",
+    "phone": "0300-1012001",
+    "department": "Computer Science",
+    "semester": "4th",
+    "reg_number": "UNI-2025-CS-001",
+    "created_at": "2026-12-01 09:00:00"
+  },
+  {
+    "student_id": "STU-002",
+    "full_name": "Zainab Ahmed",
+    "email": "zainab.ahmed@eventflow.edu",
+    "phone": "0301-2023002",
+    "department": "Software Engineering",
+    "semester": "3rd",
+    "reg_number": "UNI-2025-SE-002",
+    "created_at": "2026-12-01 09:15:00"
+  },
+  {
+    "student_id": "STU-003",
+    "full_name": "Bilal Hassan",
+    "email": "bilal.hassan@eventflow.edu",
+    "phone": "0302-3034003",
+    "department": "Artificial Intelligence",
+    "semester": "5th",
+    "reg_number": "UNI-2024-AI-003",
+    "created_at": "2026-12-01 09:30:00"
+  },
+  {
+    "student_id": "STU-004",
+    "full_name": "Maya Lin",
+    "email": "maya.lin@eventflow.edu",
+    "phone": "0303-4045004",
+    "department": "Data Science",
+    "semester": "4th",
+    "reg_number": "UNI-2025-DS-004",
+    "created_at": "2026-12-02 10:00:00"
+  },
+  {
+    "student_id": "STU-005",
+    "full_name": "Omar Farooq",
+    "email": "omar.farooq@eventflow.edu",
+    "phone": "0304-5056005",
+    "department": "Electrical Engineering",
+    "semester": "6th",
+    "reg_number": "UNI-2024-EE-005",
+    "created_at": "2026-12-02 10:20:00"
+  },
+  {
+    "student_id": "STU-006",
+    "full_name": "Hira Mansoor",
+    "email": "hira.mansoor@eventflow.edu",
+    "phone": "0305-6067006",
+    "department": "Computer Science",
+    "semester": "2nd",
+    "reg_number": "UNI-2026-CS-006",
+    "created_at": "2026-12-03 11:10:00"
+  },
+  {
+    "student_id": "STU-007",
+    "full_name": "Daniel Brooks",
+    "email": "daniel.brooks@eventflow.edu",
+    "phone": "0306-7078007",
+    "department": "Cyber Security",
+    "semester": "5th",
+    "reg_number": "UNI-2024-CY-007",
+    "created_at": "2026-12-03 11:40:00"
+  },
+  {
+    "student_id": "STU-008",
+    "full_name": "Fatima Noor",
+    "email": "fatima.noor@eventflow.edu",
+    "phone": "0307-8089008",
+    "department": "Business Administration",
+    "semester": "7th",
+    "reg_number": "UNI-2023-BA-008",
+    "created_at": "2026-12-04 12:00:00"
+  },
+  {
+    "student_id": "STU-009",
+    "full_name": "Usman Tariq",
+    "email": "usman.tariq@eventflow.edu",
+    "phone": "0308-9091009",
+    "department": "Software Engineering",
+    "semester": "4th",
+    "reg_number": "UNI-2025-SE-009",
+    "created_at": "2026-12-04 13:15:00"
+  },
+  {
+    "student_id": "STU-010",
+    "full_name": "Sofia Rahman",
+    "email": "sofia.rahman@eventflow.edu",
+    "phone": "0309-1112010",
+    "department": "Artificial Intelligence",
+    "semester": "3rd",
+    "reg_number": "UNI-2025-AI-010",
+    "created_at": "2026-12-05 14:00:00"
+  },
+  {
+    "student_id": "STU-011",
+    "full_name": "Hamza Qureshi",
+    "email": "hamza.qureshi@eventflow.edu",
+    "phone": "0310-2223011",
+    "department": "Mechanical Engineering",
+    "semester": "6th",
+    "reg_number": "UNI-2024-ME-011",
+    "created_at": "2026-12-05 14:40:00"
+  },
+  {
+    "student_id": "STU-012",
+    "full_name": "Nadia Iqbal",
+    "email": "nadia.iqbal@eventflow.edu",
+    "phone": "0311-3334012",
+    "department": "Data Science",
+    "semester": "5th",
+    "reg_number": "UNI-2024-DS-012",
+    "created_at": "2026-12-06 09:50:00"
+  },
+  {
+    "student_id": "STU-013",
+    "full_name": "Ethan Miller",
+    "email": "ethan.miller@eventflow.edu",
+    "phone": "0312-4445013",
+    "department": "Computer Science",
+    "semester": "2nd",
+    "reg_number": "UNI-2026-CS-013",
+    "created_at": "2026-12-06 10:30:00"
+  },
+  {
+    "student_id": "STU-014",
+    "full_name": "Sana Malik",
+    "email": "sana.malik@eventflow.edu",
+    "phone": "0313-5556014",
+    "department": "Cyber Security",
+    "semester": "3rd",
+    "reg_number": "UNI-2025-CY-014",
+    "created_at": "2026-12-07 15:00:00"
+  },
+  {
+    "student_id": "STU-015",
+    "full_name": "Saad Chaudhry",
+    "email": "saad.chaudhry@eventflow.edu",
+    "phone": "0314-6667015",
+    "department": "Business Administration",
+    "semester": "4th",
+    "reg_number": "UNI-2025-BA-015",
+    "created_at": "2026-12-07 16:10:00"
+  }
+]

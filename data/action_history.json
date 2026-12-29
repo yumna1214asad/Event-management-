@@ -1,0 +1,37 @@
+[
+  {
+    "action_id": "ACT-003",
+    "action_type": "REGISTRATION_CANCELLED",
+    "description": "Cancelled registration REG-1015 for Saad Chaudhry (University Welcome Party)",
+    "timestamp": "2026-12-26 16:40:00",
+    "payload": {
+      "registration_id": "REG-1015",
+      "student_id": "STU-015",
+      "event_id": "EVT-104",
+      "previous_status": "Confirmed",
+      "promoted_registration_id": null
+    }
+  },
+  {
+    "action_id": "ACT-002",
+    "action_type": "REGISTRATION_CONFIRMED",
+    "description": "Registered Sana Malik (STU-014) for Web Development Bootcamp",
+    "timestamp": "2026-12-25 13:05:00",
+    "payload": {
+      "registration_id": "REG-1014",
+      "student_id": "STU-014",
+      "event_id": "EVT-107"
+    }
+  },
+  {
+    "action_id": "ACT-001",
+    "action_type": "REGISTRATION_WAITING",
+    "description": "Queued Sofia Rahman (STU-010) for Programming Competition",
+    "timestamp": "2026-12-21 12:18:00",
+    "payload": {
+      "registration_id": "REG-1009",
+      "student_id": "STU-010",
+      "event_id": "EVT-103"
+    }
+  }
+]

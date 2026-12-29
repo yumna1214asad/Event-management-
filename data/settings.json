@@ -1,0 +1,11 @@
+{
+  "university_name": "National University of Technology",
+  "admin_name": "Yumna Asad",
+  "admin_role": "Event Administrator",
+  "admin_email": "admin@eventflow.edu",
+  "academic_term": "Spring 2027",
+  "default_max_capacity": 50,
+  "max_undo_history": 25,
+  "auto_promote_waiting_list": true,
+  "enforce_registration_deadline": true
+}

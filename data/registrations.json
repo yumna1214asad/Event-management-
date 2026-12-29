@@ -1,0 +1,172 @@
+[
+  {
+    "registration_id": "REG-1001",
+    "student_id": "STU-001",
+    "student_name": "Aarav Patel",
+    "email": "aarav.patel@eventflow.edu",
+    "event_id": "EVT-101",
+    "event_name": "Artificial Intelligence Workshop",
+    "registered_at": "2026-12-20 09:10:00",
+    "status": "Confirmed"
+  },
+  {
+    "registration_id": "REG-1002",
+    "student_id": "STU-002",
+    "student_name": "Zainab Ahmed",
+    "email": "zainab.ahmed@eventflow.edu",
+    "event_id": "EVT-101",
+    "event_name": "Artificial Intelligence Workshop",
+    "registered_at": "2026-12-20 09:45:00",
+    "status": "Confirmed"
+  },
+  {
+    "registration_id": "REG-1003",
+    "student_id": "STU-003",
+    "student_name": "Bilal Hassan",
+    "email": "bilal.hassan@eventflow.edu",
+    "event_id": "EVT-101",
+    "event_name": "Artificial Intelligence Workshop",
+    "registered_at": "2026-12-20 10:15:00",
+    "status": "Confirmed"
+  },
+  {
+    "registration_id": "REG-1004",
+    "student_id": "STU-004",
+    "student_name": "Maya Lin",
+    "email": "maya.lin@eventflow.edu",
+    "event_id": "EVT-101",
+    "event_name": "Artificial Intelligence Workshop",
+    "registered_at": "2026-12-20 11:02:00",
+    "status": "Waiting"
+  },
+  {
+    "registration_id": "REG-1005",
+    "student_id": "STU-005",
+    "student_name": "Omar Farooq",
+    "email": "omar.farooq@eventflow.edu",
+    "event_id": "EVT-101",
+    "event_name": "Artificial Intelligence Workshop",
+    "registered_at": "2026-12-20 11:30:00",
+    "status": "Waiting"
+  },
+  {
+    "registration_id": "REG-1006",
+    "student_id": "STU-006",
+    "student_name": "Hira Mansoor",
+    "email": "hira.mansoor@eventflow.edu",
+    "event_id": "EVT-103",
+    "event_name": "Programming Competition",
+    "registered_at": "2026-12-21 10:00:00",
+    "status": "Confirmed"
+  },
+  {
+    "registration_id": "REG-1007",
+    "student_id": "STU-007",
+    "student_name": "Daniel Brooks",
+    "email": "daniel.brooks@eventflow.edu",
+    "event_id": "EVT-103",
+    "event_name": "Programming Competition",
+    "registered_at": "2026-12-21 10:25:00",
+    "status": "Confirmed"
+  },
+  {
+    "registration_id": "REG-1008",
+    "student_id": "STU-009",
+    "student_name": "Usman Tariq",
+    "email": "usman.tariq@eventflow.edu",
+    "event_id": "EVT-103",
+    "event_name": "Programming Competition",
+    "registered_at": "2026-12-21 11:05:00",
+    "status": "Confirmed"
+  },
+  {
+    "registration_id": "REG-1009",
+    "student_id": "STU-010",
+    "student_name": "Sofia Rahman",
+    "email": "sofia.rahman@eventflow.edu",
+    "event_id": "EVT-103",
+    "event_name": "Programming Competition",
+    "registered_at": "2026-12-21 12:18:00",
+    "status": "Waiting"
+  },
+  {
+    "registration_id": "REG-1010",
+    "student_id": "STU-008",
+    "student_name": "Fatima Noor",
+    "email": "fatima.noor@eventflow.edu",
+    "event_id": "EVT-102",
+    "event_name": "Annual Sports Gala",
+    "registered_at": "2026-12-22 09:00:00",
+    "status": "Confirmed"
+  },
+  {
+    "registration_id": "REG-1011",
+    "student_id": "STU-011",
+    "student_name": "Hamza Qureshi",
+    "email": "hamza.qureshi@eventflow.edu",
+    "event_id": "EVT-102",
+    "event_name": "Annual Sports Gala",
+    "registered_at": "2026-12-22 09:40:00",
+    "status": "Confirmed"
+  },
+  {
+    "registration_id": "REG-1012",
+    "student_id": "STU-012",
+    "student_name": "Nadia Iqbal",
+    "email": "nadia.iqbal@eventflow.edu",
+    "event_id": "EVT-104",
+    "event_name": "University Welcome Party",
+    "registered_at": "2026-12-23 14:20:00",
+    "status": "Confirmed"
+  },
+  {
+    "registration_id": "REG-1013",
+    "student_id": "STU-013",
+    "student_name": "Ethan Miller",
+    "email": "ethan.miller@eventflow.edu",
+    "event_id": "EVT-105",
+    "event_name": "Career Development Seminar",
+    "registered_at": "2026-12-24 11:10:00",
+    "status": "Confirmed"
+  },
+  {
+    "registration_id": "REG-1014",
+    "student_id": "STU-014",
+    "student_name": "Sana Malik",
+    "email": "sana.malik@eventflow.edu",
+    "event_id": "EVT-107",
+    "event_name": "Web Development Bootcamp",
+    "registered_at": "2026-12-25 13:05:00",
+    "status": "Confirmed"
+  },
+  {
+    "registration_id": "REG-1015",
+    "student_id": "STU-015",
+    "student_name": "Saad Chaudhry",
+    "email": "saad.chaudhry@eventflow.edu",
+    "event_id": "EVT-104",
+    "event_name": "University Welcome Party",
+    "registered_at": "2026-12-26 16:00:00",
+    "status": "Cancelled"
+  },
+  {
+    "registration_id": "REG-1016",
+    "student_id": "STU-001",
+    "student_name": "Aarav Patel",
+    "email": "aarav.patel@eventflow.edu",
+    "event_id": "EVT-106",
+    "event_name": "Cricket Tournament",
+    "registered_at": "2026-12-26 17:15:00",
+    "status": "Confirmed"
+  },
+  {
+    "registration_id": "REG-1017",
+    "student_id": "STU-002",
+    "student_name": "Zainab Ahmed",
+    "email": "zainab.ahmed@eventflow.edu",
+    "event_id": "EVT-108",
+    "event_name": "Science Exhibition",
+    "registered_at": "2026-11-28 10:00:00",
+    "status": "Confirmed"
+  }
+]
