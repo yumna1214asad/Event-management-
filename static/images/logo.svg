@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none">
+  <rect width="40" height="40" rx="10" fill="url(#ef_grad)"/>
+  <path d="M11 13h18M11 20h12M11 27h16" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="29" cy="20" r="3.5" fill="#22D3EE"/>
+  <defs>
+    <linearGradient id="ef_grad" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2563EB"/>
+      <stop offset="1" stop-color="#7C3AED"/>
+    </linearGradient>
+  </defs>
+</svg>
